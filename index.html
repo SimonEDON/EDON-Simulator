@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#12202c">
+<meta name="description" content="Fliege die D-IFSB von Neuhardenberg nach Oderblick. Erkunde zwei Flugplätze in 3D mit Flugverkehr, Hubschrauber, Autos und Pistendienst.">
+<title>EDON · Flugplatz Neuhardenberg</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2315202d'/%3E%3Cpath fill='%23ffd050' d='M14 5q2-4 4 0v7l11 6v3l-11-3v7l4 2v2l-6-1-6 1v-2l4-2v-7L3 21v-3l11-6Z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="stil.css">
+</head>
+<body>
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+<symbol id="plane" viewBox="0 0 32 32"><path fill="currentColor" stroke="none" d="M14.2 4.8Q16-.8 17.8 4.8l.6 7.4 11.7 6.1v2.9l-11.7-3.1-.6 7.1 4.5 2.7v1.9L16 28.7l-6.3 1.1v-1.9l4.5-2.7-.6-7.1-11.7 3.1v-2.9l11.7-6.1Z"/></symbol>
+<symbol id="moon" viewBox="0 0 24 24"><path d="M20.9 14.4A9.3 9.3 0 0 1 9.6 3.1a9.3 9.3 0 1 0 11.3 11.3Z" fill="currentColor"/><path d="M17 2v5M14.5 4.5h5"/></symbol>
+<symbol id="carIcon" viewBox="0 0 24 24"><path d="M4 10l1.9-5.3A2 2 0 0 1 7.8 3.5h8.4a2 2 0 0 1 1.9 1.2L20 10M4 10h16l1.3 2v5.5H2.7V12ZM3.5 18v2h2.7v-2m11.6 0v2h2.7v-2M6 14h2m8 0h2M4 10 2 8.5M20 10l2-1.5"/></symbol>
+<symbol id="camIcon" viewBox="0 0 24 24"><path d="M3 6h4l2-3h6l2 3h4v14H3Z"/><circle cx="12" cy="12.5" r="4"/></symbol>
+<symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.3" fill="currentColor"/><path d="M12 1v2.4m0 17.2V23M1 12h2.4m17.2 0H23M4.2 4.2l1.7 1.7m12.2 12.2 1.7 1.7m0-15.6-1.7 1.7M5.9 18.1l-1.7 1.7"/></symbol>
+<symbol id="wind" viewBox="0 0 24 24"><path d="M2 8h11a3 3 0 1 0-3-3M1 12h19a2.5 2.5 0 1 0-2.5-2.6M4 16h10a3 3 0 1 1-3 3"/></symbol>
+<symbol id="pause" viewBox="0 0 24 24"><path stroke-width="4" d="M7.6 5.5v13m8.8-13v13"/></symbol>
+<symbol id="full" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="M5 5l14 14m0-14L5 19"/></symbol>
+<symbol id="mouse" viewBox="0 0 24 24"><rect x="5" y="1.2" width="14" height="21.6" rx="7"/><path d="M12 6v4"/></symbol>
+<symbol id="pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.7"/></symbol>
+<symbol id="map" viewBox="0 0 24 24"><path d="M2 5l7-2 6 2 7-2v16l-7 2-6-2-7 2Zm7-2v16m6 2V5"/></symbol>
+</svg>
+<canvas id="view" aria-label="3D-Rundgang über den Flugplatz Neuhardenberg" tabindex="0"></canvas>
+<section id="loading"><svg><use href="#plane"/></svg><strong>EDON</strong><span>Flugplatz Neuhardenberg</span><div class="track"></div><small id="status">Gelände wird geladen …</small></section>
+<div id="hud" hidden>
+ <div class="shade"></div>
+ <div id="brand" class="glass"><svg><use href="#plane"/></svg><b>EDON</b><i></i><span>Neuhardenberg</span></div>
+ <div id="compass"><canvas id="rose" width="660" height="98"></canvas><div id="bearing"></div></div>
+ <div class="top">
+  <button id="weather" class="glass" aria-label="Tageszeit ändern" title="Tageszeit ändern (T)"><svg class="gold"><use href="#sun" id="dayIcon"/></svg><time id="gameTime">13:00</time><kbd>T</kbd><i></i><span id="temp">24 °C</span></button>
+  <button class="glass icon" id="fullScreen" title="Vollbild (F)" aria-label="Vollbild"><svg><use href="#full"/></svg></button>
+  <button class="glass icon" id="pauseGame" title="Pause (P)" aria-label="Pause"><svg><use href="#pause"/></svg></button>
+ </div>
+ <div id="carButtons">
+  <button id="switchCar" class="glass"><svg><use href="#carIcon"/></svg><span id="carLabel">Einsteigen</span><kbd>E</kbd></button>
+  <button id="departIF" class="glass" hidden title="D-IFSB zum Start bereitstellen"><svg><use href="#plane"/></svg><span>D-IFSB</span><kbd>I</kbd></button>
+  <button id="switchView" class="glass" title="Kamera wechseln (C)" aria-label="Kamera wechseln" hidden><svg><use href="#camIcon"/></svg><kbd>C</kbd></button>
+ </div>
+ <aside id="navIF" class="glass" hidden>
+   <div class="legIF"><small id="phaseIF">D-IFSB</small><span id="rwyIF"></span></div>
+   <button id="turnIF" title="Flugziel wechseln (Z)"><svg viewBox="0 0 32 32" id="arrowIF"><path d="M16 3 28 28 16 22 4 28Z" fill="currentColor"/></svg><b id="nameIF">Oderblick</b><kbd>Z</kbd></button>
+   <div class="legIF"><span id="rangeIF"></span><span id="courseIF"></span></div>
+   <div class="legTrack"><i id="lineIF"></i></div>
+   <p id="tipIF"></p>
+   <button id="assistIF"><kbd>L</kbd><span>Flughilfe</span></button>
+ </aside>
+ <div id="dashIF" class="glass" hidden>
+   <div class="ifMetrics"><div><small>GESCHW.</small><b id="kmIF"></b><span>km/h</span></div>
+   <div><small>HÖHE</small><b id="aglIF"></b><span>m</span></div></div>
+   <div class="legTrack"><i id="gasIF"></i></div>
+   <div class="legIF"><span id="rpmIF"></span><span id="gearIF"></span></div>
+ </div>
+ <div id="keysIF" class="glass" hidden><span><kbd>W</kbd> Gas</span><span><kbd>S</kbd> Bremse</span><span><kbd>A</kbd><kbd>D</kbd> Kurve</span><span><kbd>Leertaste</kbd> Hoch</span><span><kbd>Shift</kbd> Runter</span></div>
+ <aside id="journey" class="glass" hidden>
+  <div id="taskHead"></div>
+  <div id="taskText"></div>
+  <div id="taskMeter" hidden><b></b></div>
+  <button id="taskAction" hidden><kbd></kbd><span></span></button>
+  <button id="taskOther" hidden><kbd></kbd><span></span></button>
+  <button id="stowBtn" hidden><kbd>B</kbd>Heli hineinschieben</button>
+ </aside>
+ <div id="pass" role="status" hidden>
+  <div><svg><use href="#plane"/></svg><strong>EDON</strong><small>SPIELAUSWEIS</small></div>
+  <div><b>S 07</b><span>Privatpilot<br>D-HEDN</span></div>
+  <em></em><small id="passStatus"></small>
+ </div>
+ <div id="heliBox" class="glass" hidden>
+   <div><small>HÖHE</small><span><b id="altitude">0</b> ft</span></div>
+   <div><small>TEMPO</small><span><b id="knots">0</b> kt</span></div>
+   <div><small>FT / MIN</small><span id="vspeed">0</span></div>
+   <div><small>ROTOR</small><span id="rotor">0 %</span></div>
+ </div>
+ <div id="heliKeys" class="glass" hidden>
+  <span><kbd>W</kbd><kbd>S</kbd> Flug</span><span><kbd>A</kbd><kbd>D</kbd> Drehen</span>
+  <span><kbd>Leertaste</kbd> Steigen</span><span><kbd>Shift</kbd> Sinken</span>
+ </div>
+ <aside id="banter" class="glass" hidden aria-live="polite"><small id="talker"></small><span id="remark"></span></aside>
+ <aside id="sweepBox" class="glass" hidden>
+   <div><small id="blowerStatus"></small><b id="sweepCount"></b></div>
+   <strong id="sweepTitle"></strong>
+   <div class="jobRail"><em id="sweepBar"></em></div>
+   <span id="sweepNext"></span>
+   <button id="fanBtn"><kbd>B</kbd><span id="fanText"></span></button>
+   <button id="returnClean"><kbd>J</kbd><span>Zum Einsatz</span></button>
+ </aside>
+ <button id="dispatch" class="glass" hidden><kbd>J</kbd>Pistenreinigung</button>
+ <div id="entryHint" class="glass" hidden>Treppe hinauf zur Flugleitung</div>
+ <div id="crewBar">
+  <button id="speakBtn" class="glass" hidden><kbd>R</kbd><span></span></button>
+  <button id="comBtn" class="glass" hidden><kbd>G</kbd>Flug anmelden</button>
+  <button id="leaveBtn" class="glass" hidden><kbd>Q</kbd>Nach draußen</button>
+ </div>
+ <aside id="flightCard" class="glass" hidden>
+   <div class="flyrow"><svg><use href="#plane"/></svg><strong>D-EMAR</strong><small id="rw"></small></div>
+   <div class="flyrow"><span id="phase"></span><b id="eta"></b></div>
+   <div class="flyrow" id="trackTools">
+    <button id="trackBtn" title="Kamera wechseln"><kbd>V</kbd><span>Kamera</span></button>
+    <button id="rateBtn" title="Zeitraffer"><kbd>X</kbd><span>1×</span></button>
+    <button id="nextBtn" title="Nächster Abschnitt (N)">Weiter ›</button>
+   </div>
+   <button id="visitBtn" hidden>Zum Piloten</button>
+   <button id="closeArrival" hidden>Ausblenden</button>
+ </aside>
+ <div id="airwaves" class="glass" hidden role="status"><small id="channel"></small><span></span></div>
+ <span id="salute" class="glass" hidden></span>
+ <div id="speedBox" class="glass" hidden>
+  <div class="motInfo"><span id="gear">N</span><strong id="kmh">0</strong><small>km/h</small></div>
+  <div class="speedRail"><div id="speedLine"></div></div>
+  <div class="driveInfo"><span id="lamps">TAG</span><span id="surface">BETON</span></div>
+ </div>
+ <div class="roadKeys glass" hidden><span><kbd>W</kbd> Gas</span><span><kbd>S</kbd> Bremsen / zurück</span><span><kbd>A</kbd><kbd>D</kbd> Lenken</span><span><kbd>Leertaste</kbd> Bremse</span></div>
+ <button id="position" aria-label="Karte und Schnellreise öffnen" title="Karte und Schnellreise (M)">
+  <div class="ring"><canvas id="mini" width="318" height="318"></canvas></div>
+  <div class="place"><span id="placeName">Hauptvorfeld</span><small><kbd>M</kbd>Karte</small></div>
+ </button>
+ <div id="hints"><button id="capture"><svg><use href="#mouse"/></svg><span id="mouseLabel">Zum Umsehen ins Bild klicken</span></button>
+  <div class="strip"><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Laufen</span><span><kbd>Shift</kbd> Sprinten</span><span><kbd>Leertaste</kbd> Springen</span></div>
+ </div>
+ <div id="touch"><div id="stick"><div id="knob"></div></div><button id="sink" class="glass" hidden>Sinken</button><button id="jump" class="glass">Springen</button></div>
+</div>
+<section class="panel" id="sunPanel" aria-label="Tageszeit" hidden>
+  <header><div><small>TAGESZEIT</small><h1 id="clockRead">13:00</h1></div>
+  <div class="lampMode"><span></span><b id="autoMode">Pistenlicht aus</b><small>Automatisch</small></div>
+  <button class="icon" id="closeTime" aria-label="Tageszeit übernehmen"><svg><use href="#close"/></svg></button></header>
+  <input id="timeSlider" type="range" min="0" max="1435" value="780" step="5" aria-label="Uhrzeit in fünfminütigen Schritten">
+  <div class="ticks"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>
+  <div id="presets"><button data-hour="6">Morgen</button><button data-hour="13">Mittag</button><button data-hour="19">Abend</button><button data-hour="23">Nacht</button></div>
+  <button class="primary" id="applyTime">Weiterspielen</button>
+ </section>
+ <div id="toast" role="status"></div>
+<div id="veil" hidden>
+ <section class="panel" id="towerPanel" aria-label="Anflug planen" hidden>
+   <header><div><small>FLUGLEITUNG &nbsp; / &nbsp; 119.130 MHz</small><h1>Anflug planen</h1></div>
+    <button class="icon close" aria-label="Planung schließen"><svg><use href="#close"/></svg></button></header>
+   <div class="arriveInfo"><svg><use href="#plane"/></svg><div><b>D-EMAR</b><span>Cessna 172 &nbsp;·&nbsp; Felix</span></div><b>EDON</b></div>
+   <div id="planner">
+    <div class="planLine"><label for="origin">Startflugplatz</label><select id="origin"><option value="0">Strausberg</option><option value="1">Schönhagen</option><option value="2">Kyritz</option></select></div>
+    <div class="planLine"><label for="runwaySel">Landebahn</label><select id="runwaySel"><option value="26">Piste 26</option><option value="08">Piste 08</option></select></div>
+    <div class="planLine"><label for="delay">Erster Funkspruch</label><select id="delay"><option value="0">Sofort</option><option value="15">In 15 Sekunden</option><option value="30">In 30 Sekunden</option><option value="60">In 1 Minute</option><option value="120">In 2 Minuten</option><option value="300">In 5 Minuten</option><option value="600">In 10 Minuten</option></select></div>
+    <label class="planLine" for="trackNow">Kamera folgt dem Flugzeug<input id="trackNow" type="checkbox" checked></label>
+    <p id="landingETA"></p>
+    <button id="launchBtn" class="primary">Anflug jetzt anmelden</button>
+   </div>
+   <div id="existingFlight" hidden>
+    <p id="flightCopy"></p>
+    <button id="repeatCall" class="primary">Funkspruch wiederholen</button>
+    <button id="cancelFlight" class="secondary">Anflug zurücksetzen</button>
+   </div>
+ </section>
+ <section class="panel" id="chatPanel" aria-label="Gespräch" hidden>
+  <header><div><small id="role"></small><h1 id="speaker"></h1></div>
+   <button class="icon close" aria-label="Gespräch beenden"><svg><use href="#close"/></svg></button></header>
+  <div id="said" aria-live="polite"></div><div id="topics"></div>
+  <div id="also"></div>
+  <button id="goodbye" class="close">Bis später! <kbd>R</kbd></button>
+ </section>
+ <section class="panel" id="pauseMenu" aria-label="Pause" hidden>
+  <header><div><small>EDON &nbsp; / &nbsp; NEUHARDENBERG</small><h1>Pause</h1></div><button class="icon close" aria-label="Schließen"><svg><use href="#close"/></svg></button></header>
+  <button id="resume" class="primary">Weiterspielen</button>
+  <button id="goMap" class="secondary"><svg><use href="#map"/></svg> Karte und Schnellreise <kbd>M</kbd></button>
+  <button id="goTime" class="secondary"><svg><use href="#sun"/></svg> Tageszeit <kbd>T</kbd></button>
+  <div class="options">
+   <label>Stärke der Fugen <input id="bumps" type="range" min="0" max="1.6" step=".05" value="1"></label>
+   <label>Empfindlichkeit <input type="range" min="0.35" max="2.4" value="1" step=".05" id="sens"></label>
+   <label>Motoren D-IFSB <input type="range" min="0" max="1" value=".93" step=".01" id="engineIF"></label>
+   <label>Geräusche <input type="range" min="0" max="1" value=".48" step=".02" id="volume"></label>
+   <label>Grafik <select id="quality"><option value="auto">Automatisch</option><option value="full">Hohe Auflösung</option><option value="light">Schneller</option></select></label>
+   <label>Stimmen am Platz <input type="checkbox" checked id="voices"></label>
+   <label>Kopfbewegung <input id="bob" type="checkbox" checked></label>
+  </div>
+  <div class="help"><p><kbd>WASD</kbd> Laufen &nbsp; <kbd>Shift</kbd> Sprinten &nbsp; <kbd>Leertaste</kbd> Springen</p>
+  <p><kbd>I</kbd> D-IFSB zum Start · <kbd>L</kbd> Flug- und Landehilfe · <kbd>Z</kbd> Ziel wechseln</p>
+  <p>Mit W beschleunigen, ab 125 km/h mit der Leertaste abheben. A und D lenken, Shift senkt die Nase, S bremst. I stellt dich auch für den Rückflug auf die Bahn.</p>
+  <p><kbd>E</kbd> Ein- und aussteigen &nbsp; <kbd>C</kbd> Kamera &nbsp; <kbd>T</kbd> Uhrzeit</p>
+  <p><kbd>R</kbd> Reden &nbsp; <kbd>G</kbd> Anflug planen &nbsp; <kbd>Q</kbd> Tower verlassen</p>
+  <p><kbd>V</kbd> Flug verfolgen &nbsp; <kbd>X</kbd> Zeitraffer &nbsp; <kbd>N</kbd> Nächster Abschnitt</p>
+  <p><kbd>R</kbd> Spielausweis scannen und Sheltertor bedienen &nbsp; <kbd>B</kbd> Heli schieben</p>
+  <p>Im Heli mit W und S vor oder zurück fliegen, mit A und D drehen und mit ← und → seitwärts fliegen. Leertaste steigt, Shift sinkt. L startet oder beendet den automatischen Rückflug zum Shelter.</p>
+  <p>Drücke M und dann 2 für den Tower oder 8 für den Shelter S 04. Geh mit W einfach hinein. Im Tower und am Grill reden die Piloten von selbst.</p>
+  <p><kbd>J</kbd> Pistenreinigung &nbsp; <kbd>B</kbd> Gebläse &nbsp; <kbd>W</kbd> Auf der Mittellinie fahren</p>
+  <p>Im Auto mit W Gas geben, mit A und D lenken und mit S bremsen oder rückwärts fahren. Die Leertaste bremst stärker.</p>
+  <p>Mit der Maus oder den Pfeiltasten umsehen. Zum Zoomen die rechte Maustaste gedrückt halten.</p>
+  <p><kbd>H</kbd> Anzeigen &nbsp; <kbd>F</kbd> Vollbild &nbsp; <kbd>P</kbd> Pause</p></div>
+  <footer id="engine"></footer>
+ </section>
+ <section class="panel" id="mapMenu" aria-label="Flugplatzkarte" hidden>
+  <header><div><small>EDON &nbsp; / &nbsp; NEUHARDENBERG</small><h1>Flugplatzkarte</h1></div><button class="icon close" aria-label="Karte schließen"><svg><use href="#close"/></svg></button></header>
+  <div id="board"><canvas width="1800" height="890" id="chart"></canvas><div id="pins"></div></div>
+  <p class="legend"><span><em></em> Deine Position</span> <span>1–9 für Schnellreise oder Einsatz</span></p>
+  <div id="destinations"></div>
+  <div id="airRoute">
+    <canvas id="lineChart" width="1040" height="126" aria-label="Flugstrecke Neuhardenberg – Oderblick"></canvas>
+    <div><button id="mapIF"><kbd>I</kbd> D-IFSB zum Start</button><button id="mapOder"><kbd>0</kbd> Oderblick besuchen</button></div>
+  </div>
+  <footer>Spielkarte · Standorte teilweise angenähert · Oderblick ist ein fiktiver Flugplatz</footer>
+ </section>
+</div>
+<script src="welt.js"></script>
+<script src="grafik.js"></script>
+<script src="boden.js"></script>
+<script src="flugzeuge.js"></script>
+<script src="gebaeude.js"></script>
+<script src="umgebung.js"></script>
+<script src="rundgang.js"></script>
+<script src="licht.js"></script>
+<script src="auto.js"></script>
+<script src="bedienung.js"></script>
+<script src="menschen.js"></script>
+<script src="tower.js"></script>
+<script src="ankunft.js"></script>
+<script src="betrieb.js"></script>
+<script src="zufahrt.js"></script>
+<script src="helikopter.js"></script>
+<script src="platz.js"></script>
+<script src="verkehr.js"></script>
+<script src="dienst.js"></script>
+<script src="oderblick.js"></script>
+<script src="flug.js"></script>
+<script src="maschine.js"></script>
+<script src="flugui.js"></script>
+<script src="spiel.js"></script>
+</body></html>
